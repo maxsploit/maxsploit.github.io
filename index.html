@@ -1,0 +1,230 @@
+---
+layout: null
+title: weaselnaut
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weaselnaut</title>
+<meta name="description" content="Security write-ups, lab notes, and the road to pentesting.">
+<link rel="alternate" type="application/atom+xml" href="/feed.xml" title="weaselnaut">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%B0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --hull: #16233f;
+  --panel: #20305a;
+  --frost: #e8eef7;
+  --dust: #9aabc8;
+  --amber: #f4a340;
+  --rule: #34487a;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --hull: #eef2f9;
+    --panel: #dde5f2;
+    --frost: #16233f;
+    --dust: #4d5f82;
+    --amber: #b35f00;
+    --rule: #b9c6de;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--hull);
+  color: var(--frost);
+  font: 1.125rem/1.65 var(--body);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+a { color: var(--frost); text-decoration-color: var(--amber); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+a:hover { color: var(--amber); }
+a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+header.top { padding: 1.5rem 0; }
+header.top nav { display: flex; gap: 1.5rem; justify-content: flex-end; font-family: var(--display); font-weight: 500; font-size: 1rem; }
+header.top a { text-decoration: none; color: var(--dust); }
+header.top a:hover { color: var(--amber); }
+
+.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2rem; align-items: center; padding: 3rem 0 4.5rem; }
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(3.2rem, 11vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.5rem;
+}
+.hero p { max-width: 32rem; margin: 0 0 1.75rem; color: var(--dust); font-size: 1.25rem; }
+.hero p strong { color: var(--frost); font-weight: 600; }
+.btn {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--amber);
+  color: var(--hull);
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.btn:hover { color: var(--hull); filter: brightness(1.1); }
+.btn:focus-visible { outline: 3px solid var(--frost); }
+
+.orbit { width: 100%; height: auto; display: block; }
+
+section { padding: 3rem 0; border-top: 1px solid var(--rule); }
+section h2 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; letter-spacing: -0.015em; margin: 0 0 1.5rem; }
+.cols { display: grid; grid-template-columns: 12rem 1fr; gap: 2rem; }
+
+.posts { list-style: none; margin: 0; padding: 0; }
+.posts li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.posts li:first-child { padding-top: 0; }
+.posts time { color: var(--dust); font-size: 1rem; }
+.posts a { font-family: var(--display); font-weight: 500; font-size: 1.2rem; text-decoration: none; }
+.posts a:hover { text-decoration: underline; text-decoration-color: var(--amber); }
+.empty { color: var(--dust); }
+
+dl { margin: 0; display: grid; gap: 1.5rem; max-width: 40rem; }
+dt { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin-bottom: 0.2rem; }
+dd { margin: 0; color: var(--dust); }
+.about p { max-width: 40rem; margin: 0 0 1rem; }
+.about p:last-child { margin-bottom: 0; }
+
+footer { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; color: var(--dust); font-size: 0.95rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding-top: 1rem; }
+  .orbit { max-width: 22rem; }
+  .cols { grid-template-columns: 1fr; gap: 0.5rem; }
+  .posts li { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a href="#posts">Posts</a>
+      <a href="#topics">Topics</a>
+      <a href="#about">About</a>
+      <a href="/feed.xml">RSS</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>weaselnaut</h1>
+        <p><strong>Security write-ups, lab notes, and the road to pentesting.</strong> Written by an information security engineer who spends the day on email and endpoint defense and the evenings learning how to break things on purpose.</p>
+        <a class="btn" href="#posts">Read the latest</a>
+      </div>
+
+      <svg class="orbit" id="orbit" viewBox="0 0 400 400" role="img" aria-label="A ringed planet with a small moon orbiting a glowing star, with a smaller planet on an inner orbit and an asteroid belt beyond">
+        <defs>
+          <radialGradient id="glow">
+            <stop offset="0" style="stop-color:var(--amber);stop-opacity:0.55"/>
+            <stop offset="1" style="stop-color:var(--amber);stop-opacity:0"/>
+          </radialGradient>
+        </defs>
+
+        <g fill="var(--dust)">
+          <circle cx="40" cy="60" r="1.5"/><circle cx="92" cy="28" r="1"/><circle cx="150" cy="52" r="1.2"/>
+          <circle cx="332" cy="38" r="1.5"/><circle cx="372" cy="104" r="1"/><circle cx="356" cy="176" r="1.2"/>
+          <circle cx="24" cy="164" r="1"/><circle cx="48" cy="318" r="1.5"/><circle cx="116" cy="366" r="1"/>
+          <circle cx="300" cy="352" r="1.2"/><circle cx="368" cy="300" r="1.5"/><circle cx="214" cy="386" r="1"/>
+          <circle cx="262" cy="22" r="1.2"/><circle cx="12" cy="250" r="1"/>
+          <circle cx="188" cy="14" r="1.5"><animate attributeName="opacity" values="1;0.2;1" dur="4s" repeatCount="indefinite"/></circle>
+          <circle cx="388" cy="230" r="1.5"><animate attributeName="opacity" values="0.2;1;0.2" dur="5s" repeatCount="indefinite"/></circle>
+        </g>
+
+        <g transform="rotate(-20 200 200)">
+          <ellipse cx="200" cy="200" rx="188" ry="118" fill="none" stroke="var(--dust)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 9" opacity="0.7"/>
+          <ellipse cx="200" cy="200" rx="170" ry="90" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+          <ellipse cx="200" cy="200" rx="92" ry="48" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="3 6"/>
+
+          <circle cx="200" cy="200" r="52" fill="url(#glow)"/>
+          <circle cx="200" cy="200" r="17" fill="var(--amber)"/>
+
+          <circle r="5" fill="var(--dust)">
+            <animateMotion dur="7s" repeatCount="indefinite" path="M108,200 a92,48 0 1,0 184,0 a92,48 0 1,0 -184,0"/>
+          </circle>
+
+          <g>
+            <animateMotion dur="20s" repeatCount="indefinite" path="M30,200 a170,90 0 1,0 340,0 a170,90 0 1,0 -340,0"/>
+            <ellipse rx="20" ry="5.5" fill="none" stroke="var(--amber)" stroke-width="2" transform="rotate(20)"/>
+            <circle r="9" fill="var(--frost)"/>
+            <path d="M-20,0 A20,5.5 0 0 0 20,0" fill="none" stroke="var(--amber)" stroke-width="2.5" transform="rotate(20)"/>
+            <g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite"/>
+              <circle cx="26" cy="0" r="2.5" fill="var(--dust)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <section id="posts" class="cols">
+      <h2>Latest posts</h2>
+      {% if site.posts.size > 0 %}
+      <ul class="posts">
+        {% for post in site.posts limit:6 %}
+        <li>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+          <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">No posts yet. The first one is coming soon.</p>
+      {% endif %}
+    </section>
+
+    <section id="topics" class="cols">
+      <h2>What I write about</h2>
+      <dl>
+        <div>
+          <dt>Lab write-ups</dt>
+          <dd>Walkthroughs of practice machines and home lab builds, with the reasoning behind each step and what I would do differently.</dd>
+        </div>
+        <div>
+          <dt>Certification study</dt>
+          <dd>What worked, what did not, and how I am preparing for penetration testing certifications.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="about" class="cols about">
+      <h2>About</h2>
+      <div></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 weaselnaut</span>
+    <span><a href="https://github.com/weaselnaut">GitHub</a> &nbsp; <a href="/feed.xml">RSS</a></span>
+  </div>
+</footer>
+
+<script>
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var o = document.getElementById("orbit");
+  if (o && o.pauseAnimations) { o.pauseAnimations(); }
+}
+</script>
+</body>
+</html>
