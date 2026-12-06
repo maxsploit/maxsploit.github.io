@@ -1,0 +1,6 @@
+title: weaselnaut
+description: Security write-ups, notes, and space
+url: "https://weaselnaut.com"
+theme: minima
+plugins:
+  - jekyll-feed
