@@ -71,8 +71,9 @@ The null session enumeration against `winterfell` showed up in Wazuh as a succes
 2. One of the enumerated accounts has a plaintext password in the description. 
 
 **MITRE ATT&CK Mapping**
-	T1550.002 (Pass the Hash), T1078.002 (Domain Accounts)
-	Notes: Wazuh matched on NTLM plus a network logon, which is the pattern a pass-the-hash rule looks for. An anonymous logon matches it too, so the MITRE mapping here is a false lead. The rule still did its job by surfacing the activity, but an analyst has to read the account name before trusting the label.
+
+T1550.002 (Pass the Hash), T1078.002 (Domain Accounts)
+Notes: Wazuh matched on NTLM plus a network logon, which is the pattern a pass-the-hash rule looks for. An anonymous logon matches it too, so the MITRE mapping here is a false lead. The rule still did its job by surfacing the activity, but an analyst has to read the account name before trusting the label.
 
 ## 2. LLMNR Poisoning
 
