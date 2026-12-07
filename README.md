@@ -1,2 +1,2 @@
-# weaselnaut.github.io
-Weaselnaut Blog
+# maxsploit.github.io
+Max's Security Blog
