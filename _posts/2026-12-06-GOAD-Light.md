@@ -14,67 +14,72 @@ GOAD-Light is a set of 3 VMs (2 DCs and a Windows Server) with a full AD environ
 
 <!--red-->
 
-## Recon
+## 1. Recon
 
-[What you scanned and what you found.]
+First we started off with an nmap scan to check for open ports, as well as crackmapexec over smb to enumerate domain and host information.
 
 ```bash
-nmap -sC -sV -oN scan.txt TARGET_IP
+nmap -sC -sV -oN scan.txt 192.168.56.1/24
+
+netexec smb 192.168.56.1/24
 ```
 
-[Why you chose to investigate [SERVICE] first.]
+The first host (192.168.56.10) in our scans reveals ports for SMB, LDAP, Kerberos, DNS, RDP, and WinRM. Standard stuff for a Domain Controller. We also get the DC computer name KINGSLANDING on the Domain sevenkingdoms.local. 
 
-## Foothold
+The second host (192.168.56.11) has the same ports and also appears to be a second Domain Controller with the computer name WINTERFELL in another domain in the forest; north.sevenkingdoms.local
 
-[How you got initial access, and why you picked this path over the alternatives.]
+Host number 3's scans (192.168.56.22) show a Microsoft SQL Server with port 1433, SMB on 445, RDP on 3389, and WinRM on 5985. Interestingly enough, port 80 is also open, and reveals a site to upload files.
+
+## 2. User Enumeration
+
+**Null SMB Sessions**
+From our netexec scans we immediately see that Null Sessions are enabled. This provides a direct opportunity to enumerate users, groups, password policies, etc. 
 
 ```bash
-[COMMAND WITH PLACEHOLDERS INSTEAD OF REAL VALUES]
+nxc smb 192.168.56.10 -u '' -p '' --users
+nxc smb 192.168.56.11 -u '' -p '' --users
+```
+
+This yielded 10 valid users for the north.sevenkingdoms.local domain, as well as a password in the description field for samwell.tarly. We'll see what he can do later.
+
+**LLMNR Poisoning**
+Another tactic we can try to find users is LLMNR Poisoning with Responder. When a Windows machine can't resolve a name through DNS, it falls back to broadcasting across the local network over LLMNR. First host to reply wins!
+An attacker on the subnet can intercept this request and reply "that's me!", resulting in the victim attempting to authenticate to our machine, handing over a NetNTLM challenge-response for the user's credentials.
+
+```bash
+sudo responder -I eth0 -v
+```
+
+We catch a hash for user robb.stark and are able to crack it with hashcat using the popular rockyou.txt wordlist and mode 5500 for NetNTLMv1.
+
+```bash
+hashcat -m 5500 --force -a 0 responder.hashes /usr/share/wordlists/rockyou.txt
 ```
 
 ## Privilege escalation
-
-[What you enumerated, what stood out, and how you used it.]
-
-## Red team takeaways
-
-- [WHAT WORKED]
-- [WHERE I GOT STUCK]
-- [WHAT TO PRACTICE NEXT]
 
 <!--blue-->
 
 ## What defenders would see
 
-| Stage | Telemetry | What to look for |
-|---|---|---|
-| Recon | [FIREWALL / NETWORK LOGS] | [MANY PORTS PROBED FROM ONE SOURCE] |
-| Foothold | [WEB / APP / AUTH LOGS] | [DESCRIBE THE SUSPICIOUS EVENT] |
-| Privilege escalation | [ENDPOINT / PROCESS LOGS] | [DESCRIBE THE SUSPICIOUS EVENT] |
+## 1 . Detecting Null SMB Sessions
 
-## Detection ideas
+The null session enumeration against `winterfell` showed up in Wazuh as a successful anonymous network logon (Windows Event ID 4624, logon type 3) from the attacker box, `192.168.56.104`. The rule fired 26 times, which fits NetExec opening a fresh session for each query. The alert is easy to dismiss because the rule description says "possible pass-the-hash." No hash was used here. The attacker authenticated with no credentials at all, and that is the real problem.
 
-- **[DETECTION 1]:** [Log source, condition, and why it is a good signal.]
-- **[DETECTION 2]:** [Log source, condition, and why it is a good signal.]
-- **False positives:** [What normal activity could trigger these.]
+**Prevention**
+1. **Restrict anonymous access.** Set the policy *Network access: Do not allow anonymous enumeration of SAM accounts and shares*, set `RestrictAnonymous` to 1 or higher, and set `RestrictNullSessAccess` to 1. Make sure `NullSessionPipes` and `NullSessionShares` are empty.
+2. One of the enumerated accounts has a plaintext password in the description. 
 
-## Hardening and prevention
+**MITRE ATT&CK Mapping**
+	T1550.002 (Pass the Hash), T1078.002 (Domain Accounts)
+	Notes: Wazuh matched on NTLM plus a network logon, which is the pattern a pass-the-hash rule looks for. An anonymous logon matches it too, so the MITRE mapping here is a false lead. The rule still did its job by surfacing the activity, but an analyst has to read the account name before trusting the label.
 
-- [FIX 1: patching, configuration, or removing an unneeded service]
-- [FIX 2]
-- [FIX 3]
+## 2. LLMNR Poisoning
 
-## ATT&CK mapping
+Responder answered LLMNR and mDNS queries for a name that doesn't exist (`Bravos`), and `winterfell` handed over an NTLMv1 authentication for `NORTH\robb.stark` to the attacker's SMB server. Wazuh did not detect any of this. The only related event was an ordinary successful logon for `robb.stark` (rule 60106, level 3, MITRE T1078), which is also generated by legitimate activity. The poisoning happens at the network layer between two hosts, and the default Windows event channel has nothing to say about it.
 
-| Technique | ID | Stage |
-|---|---|---|
-| [TECHNIQUE NAME] | [T####] | [STAGE] |
-| [TECHNIQUE NAME] | [T####] | [STAGE] |
-
-## Blue team takeaways
-
-- [WHAT WOULD HAVE CAUGHT THIS EARLIEST]
-- [WHAT WOULD HAVE PREVENTED IT]
+**Prevention**
+1.  **Disable LLMNR** with the GPO *Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution*.
 
 <!--end-->
 
