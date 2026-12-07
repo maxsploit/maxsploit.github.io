@@ -33,6 +33,7 @@ Host number 3's scans (192.168.56.22) show a Microsoft SQL Server with port 1433
 ## 2. User Enumeration
 
 **Null SMB Sessions**
+
 From our netexec scans we immediately see that Null Sessions are enabled. This provides a direct opportunity to enumerate users, groups, password policies, etc. 
 
 ```bash
@@ -43,6 +44,7 @@ nxc smb 192.168.56.11 -u '' -p '' --users
 This yielded 10 valid users for the north.sevenkingdoms.local domain, as well as a password in the description field for samwell.tarly. We'll see what he can do later.
 
 **LLMNR Poisoning**
+
 Another tactic we can try to find users is LLMNR Poisoning with Responder. When a Windows machine can't resolve a name through DNS, it falls back to broadcasting across the local network over LLMNR. First host to reply wins!
 An attacker on the subnet can intercept this request and reply "that's me!", resulting in the victim attempting to authenticate to our machine, handing over a NetNTLM challenge-response for the user's credentials.
 
