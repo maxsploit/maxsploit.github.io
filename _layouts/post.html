@@ -25,7 +25,7 @@
 <style>
 :root {
   color-scheme: dark;
-  --hull: #0f1630; --text: #e6e9f5; --dust: #98a2c6; --violet: #a98bff; --rule: #2a3563; --panel: #182046;
+  --hull: #0a0f24; --text: #e6e9f5; --dust: #919cc2; --violet: #a98bff; --rule: #1e2750; --panel: #111836;
   --red: #ff6b7a; --blue: #62b4ff;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --body: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -37,12 +37,13 @@ body { margin: 0; color: var(--text); font: 1.125rem/1.7 var(--body); padding: e
 a { color: var(--text); text-decoration-color: var(--violet); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
 a:hover { color: var(--violet); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
-#sky { position: fixed; inset: 0; z-index: -2; }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .moon {
-  position: fixed; z-index: -1; top: 7vh; right: -3vw; width: clamp(130px, 20vw, 240px); aspect-ratio: 1; border-radius: 50%; opacity: 0.4;
-  background: radial-gradient(circle at 62% 36%, rgba(40,36,100,.35) 0 7%, transparent 8%), radial-gradient(circle at 30% 60%, rgba(40,36,100,.3) 0 10%, transparent 11%), radial-gradient(circle at 35% 30%, #cfcdf7 0%, #8884cc 48%, #3b3a80 100%);
-  box-shadow: 0 0 90px 12px rgba(169,139,255,.3);
+  position: fixed; z-index: -1; top: 6vh; right: 4vw;
+  width: clamp(110px, 16vw, 190px); height: auto; opacity: 0.65;
+  filter: drop-shadow(0 0 28px rgba(169,139,255,.45));
 }
+
 .wrap { max-width: 48rem; margin: 0 auto; padding: 0 1.5rem; }
 .back { display: inline-block; margin: 1.5rem 0 0; font: 500 1rem var(--display); color: var(--dust); text-decoration: none; }
 .back:hover { color: var(--violet); }
@@ -70,7 +71,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outlin
 .article th { background: var(--panel); font-family: var(--display); }
 .article hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 
-.switch { display: flex; gap: 0.4rem; width: fit-content; max-width: 100%; margin: 2rem 0 1.5rem; padding: 0.35rem; border: 1px solid var(--rule); border-radius: 999px; background: rgba(15,22,48,.75); }
+.switch { display: flex; gap: 0.4rem; width: fit-content; max-width: 100%; margin: 2rem 0 1.5rem; padding: 0.35rem; border: 1px solid var(--rule); border-radius: 999px; background: rgba(10,15,36,.75); }
 .switch button { font: 700 0.95rem var(--display); border: 0; border-radius: 999px; padding: 0.6rem 1.25rem; background: transparent; color: var(--dust); cursor: pointer; }
 .switch button:hover { color: var(--text); }
 .switch button[aria-selected="true"].r { background: var(--red); color: #2c0710; }
@@ -83,12 +84,66 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outlin
 
 footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 2rem 0 3rem; color: var(--dust); font-size: 0.95rem; }
 footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-@media (max-width: 640px) { .view { padding-left: 1rem; } .switch button { padding: 0.55rem 0.9rem; } }
+@media (max-width: 640px) { .moon { width: 90px; opacity: 0.5; } .view { padding-left: 1rem; } .switch button { padding: 0.55rem 0.9rem; } }
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<div class="moon" aria-hidden="true"></div>
+<svg class="stars" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="starfield" width="640" height="480" patternUnits="userSpaceOnUse">
+      <g fill="#dfe4ff">
+      <circle cx="289" cy="268" r="2.0" opacity="0.85"/>
+      <circle cx="591" cy="223" r="1.0" opacity="0.55"/>
+      <circle cx="118" cy="245" r="1.0" opacity="0.55"/>
+      <circle cx="403" cy="380" r="1.0" opacity="0.55"/>
+      <circle cx="60" cy="145" r="1.5" opacity="0.85"/>
+      <circle cx="58" cy="388" r="1.0" opacity="0.55"/>
+      <circle cx="443" cy="20" r="1.0" opacity="0.55"/>
+      <circle cx="628" cy="463" r="1.0" opacity="0.55"/>
+      <circle cx="418" cy="295" r="1.5" opacity="0.85"/>
+      <circle cx="100" cy="7" r="1.0" opacity="0.55"/>
+      <circle cx="338" cy="28" r="1.0" opacity="0.55"/>
+      <circle cx="121" cy="116" r="2.0" opacity="0.85"/>
+      <circle cx="19" cy="222" r="1.5" opacity="0.85"/>
+      <circle cx="281" cy="404" r="1.0" opacity="0.55"/>
+      <circle cx="292" cy="133" r="1.0" opacity="0.55"/>
+      <circle cx="537" cy="339" r="1.0" opacity="0.55"/>
+      <circle cx="201" cy="110" r="1.5" opacity="0.85"/>
+      <circle cx="184" cy="33" r="1.0" opacity="0.55"/>
+      <circle cx="490" cy="192" r="1.0" opacity="0.55"/>
+      <circle cx="0" cy="100" r="1.0" opacity="0.55"/>
+      <circle cx="46" cy="302" r="1.5" opacity="0.85"/>
+      <circle cx="498" cy="129" r="1.0" opacity="0.55"/>
+      <circle cx="617" cy="363" r="2.0" opacity="0.85"/>
+      <circle cx="357" cy="214" r="1.0" opacity="0.55"/>
+      <circle cx="122" cy="351" r="1.5" opacity="0.85"/>
+      <circle cx="194" cy="424" r="1.0" opacity="0.55"/>
+      <circle cx="237" cy="217" r="1.0" opacity="0.55"/>
+      <circle cx="269" cy="49" r="1.0" opacity="0.55"/>
+      <circle cx="381" cy="140" r="1.5" opacity="0.85"/>
+      <circle cx="471" cy="432" r="1.0" opacity="0.55"/>
+      <circle cx="471" cy="337" r="1.0" opacity="0.55"/>
+      <circle cx="225" cy="328" r="1.0" opacity="0.55"/>
+      <circle cx="576" cy="418" r="1.5" opacity="0.85"/>
+      <circle cx="552" cy="274" r="2.0" opacity="0.85"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#starfield)"/>
+</svg>
+<svg class="moon" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="moonfill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcd3fb"/>
+      <stop offset="1" stop-color="#7a63d1"/>
+    </linearGradient>
+    <mask id="mooncut">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="130" cy="84" r="82" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="92" cy="104" r="84" fill="url(#moonfill)" mask="url(#mooncut)"/>
+</svg>
 
 <div class="wrap">
   <a class="back" href="{{ '/' | relative_url }}">&larr; <b>max<span>sploit</span></b></a>
@@ -158,35 +213,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
   function fromHash() { show(window.location.hash === "#blue" ? "blue" : "red", false); }
   fromHash();
   window.addEventListener("hashchange", fromHash);
-})();
-
-(function () {
-  var c = document.getElementById("sky"), x = c.getContext("2d"), stars = [], w = 0, h = 0;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function size() {
-    w = window.innerWidth; h = window.innerHeight;
-    c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = [];
-    for (var i = 0, n = Math.round(w * h / 9000); i < n; i++) {
-      stars.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, p: Math.random() * 6.28, v: Math.random() * 0.0015 + 0.0004 });
-    }
-    draw(0);
-  }
-  function draw(t) {
-    x.clearRect(0, 0, w, h); x.fillStyle = "#dfe4ff";
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      x.globalAlpha = 0.5 + 0.35 * Math.sin(s.p + t * s.v);
-      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
-    }
-    x.globalAlpha = 1;
-  }
-  function loop(t) { draw(t); requestAnimationFrame(loop); }
-  size();
-  window.addEventListener("resize", size);
-  if (!reduce) { requestAnimationFrame(loop); }
 })();
 </script>
 </body>
