@@ -1,0 +1,193 @@
+{% assign parts = content | split: '<!--red-->' %}
+{% assign has_views = false %}
+{% if parts.size > 1 %}
+  {% assign rest = parts[1] | split: '<!--blue-->' %}
+  {% if rest.size > 1 %}
+    {% assign has_views = true %}
+    {% assign shared = parts[0] %}
+    {% assign red = rest[0] %}
+    {% assign tail = rest[1] | split: '<!--end-->' %}
+    {% assign blue = tail[0] %}
+    {% assign after = tail[1] %}
+  {% endif %}
+{% endif %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{{ page.title | escape }} | maxsploit</title>
+<meta name="description" content="{{ page.description | default: 'Lab write-ups and notes on offensive security.' | escape }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --hull: #0f1630; --text: #e6e9f5; --dust: #98a2c6; --violet: #a98bff; --rule: #2a3563; --panel: #182046;
+  --red: #ff6b7a; --blue: #62b4ff;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--hull); }
+body { margin: 0; color: var(--text); font: 1.125rem/1.7 var(--body); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+a { color: var(--text); text-decoration-color: var(--violet); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+a:hover { color: var(--violet); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+#sky { position: fixed; inset: 0; z-index: -2; }
+.moon {
+  position: fixed; z-index: -1; top: 7vh; right: -3vw; width: clamp(130px, 20vw, 240px); aspect-ratio: 1; border-radius: 50%; opacity: 0.4;
+  background: radial-gradient(circle at 62% 36%, rgba(40,36,100,.35) 0 7%, transparent 8%), radial-gradient(circle at 30% 60%, rgba(40,36,100,.3) 0 10%, transparent 11%), radial-gradient(circle at 35% 30%, #cfcdf7 0%, #8884cc 48%, #3b3a80 100%);
+  box-shadow: 0 0 90px 12px rgba(169,139,255,.3);
+}
+.wrap { max-width: 48rem; margin: 0 auto; padding: 0 1.5rem; }
+.back { display: inline-block; margin: 1.5rem 0 0; font: 500 1rem var(--display); color: var(--dust); text-decoration: none; }
+.back:hover { color: var(--violet); }
+.back b { font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+.back b span { color: var(--violet); }
+
+.post-head { padding: 2.5rem 0 1rem; }
+.post-head h1 { font: 700 clamp(2.2rem, 6vw, 3.6rem)/1.05 var(--display); letter-spacing: -0.03em; margin: 0 0 1rem; }
+.meta { font: 0.85rem var(--mono); color: var(--dust); }
+.tag { color: var(--violet); border: 1px solid var(--violet); border-radius: 4px; padding: 0.05rem 0.45rem; margin-right: 0.6rem; }
+.facts { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font: 0.9rem var(--mono); color: var(--dust); }
+.facts b { color: var(--text); font-weight: 500; }
+
+.article h2 { font: 700 1.7rem var(--display); letter-spacing: -0.015em; margin: 2.5rem 0 0.75rem; }
+.article h3 { font: 700 1.25rem var(--display); margin: 2rem 0 0.5rem; }
+.article p, .article ul, .article ol { margin: 0 0 1.1rem; }
+.article li { margin-bottom: 0.3rem; }
+.article img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+.article blockquote { margin: 1.25rem 0; padding: 0.1rem 1.25rem; border-left: 3px solid var(--violet); color: var(--dust); }
+.article code { font: 0.88em var(--mono); background: var(--panel); padding: 0.1rem 0.35rem; border-radius: 4px; }
+.article pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.25rem; font-size: 0.9rem; line-height: 1.55; }
+.article pre code { background: none; padding: 0; font-size: inherit; }
+.article table { border-collapse: collapse; display: block; overflow-x: auto; margin: 0 0 1.25rem; font-size: 0.95rem; }
+.article th, .article td { border: 1px solid var(--rule); padding: 0.5rem 0.8rem; text-align: left; vertical-align: top; }
+.article th { background: var(--panel); font-family: var(--display); }
+.article hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+.switch { display: flex; gap: 0.4rem; width: fit-content; max-width: 100%; margin: 2rem 0 1.5rem; padding: 0.35rem; border: 1px solid var(--rule); border-radius: 999px; background: rgba(15,22,48,.75); }
+.switch button { font: 700 0.95rem var(--display); border: 0; border-radius: 999px; padding: 0.6rem 1.25rem; background: transparent; color: var(--dust); cursor: pointer; }
+.switch button:hover { color: var(--text); }
+.switch button[aria-selected="true"].r { background: var(--red); color: #2c0710; }
+.switch button[aria-selected="true"].b { background: var(--blue); color: #06223d; }
+.view { border-left: 3px solid var(--rule); padding-left: 1.5rem; }
+.view.red { border-color: var(--red); }
+.view.blue { border-color: var(--blue); }
+.view[hidden] { display: none; }
+.view > :first-child { margin-top: 0; }
+
+footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 2rem 0 3rem; color: var(--dust); font-size: 0.95rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+@media (max-width: 640px) { .view { padding-left: 1rem; } .switch button { padding: 0.55rem 0.9rem; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+
+<div class="wrap">
+  <a class="back" href="{{ '/' | relative_url }}">&larr; <b>max<span>sploit</span></b></a>
+
+  <header class="post-head">
+    <h1>{{ page.title }}</h1>
+    <div class="meta">
+      {% for tag in page.tags %}<span class="tag">{{ tag }}</span>{% endfor %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time> &middot; {{ content | number_of_words | divided_by: 200 | plus: 1 }} min read
+    </div>
+    {% if page.platform or page.difficulty or page.skills %}
+    <ul class="facts">
+      {% if page.platform %}<li>Platform <b>{{ page.platform }}</b></li>{% endif %}
+      {% if page.difficulty %}<li>Difficulty <b>{{ page.difficulty }}</b></li>{% endif %}
+      {% if page.skills %}<li>Skills <b>{{ page.skills | join: ", " }}</b></li>{% endif %}
+    </ul>
+    {% endif %}
+  </header>
+
+  <article class="article">
+    {% if has_views %}
+      {{ shared }}
+
+      <div class="switch" role="tablist" aria-label="Choose a perspective">
+        <button class="r" role="tab" id="tab-red" data-view="red" aria-controls="panel-red" aria-selected="true">Red team view</button>
+        <button class="b" role="tab" id="tab-blue" data-view="blue" aria-controls="panel-blue" aria-selected="false" tabindex="-1">Blue team view</button>
+      </div>
+
+      <div class="view red" role="tabpanel" id="panel-red" aria-labelledby="tab-red">{{ red }}</div>
+      <div class="view blue" role="tabpanel" id="panel-blue" aria-labelledby="tab-blue">{{ blue }}</div>
+
+      {{ after }}
+    {% else %}
+      {{ content }}
+    {% endif %}
+  </article>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 maxsploit</span>
+    <a href="{{ '/' | relative_url }}">Back to all posts</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('[role="tab"]'));
+  if (!tabs.length) { return; }
+  function show(id, updateHash) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("data-view") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (updateHash && window.history.replaceState) { window.history.replaceState(null, "", "#" + id); }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { show(t.getAttribute("data-view"), true); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        var n = tabs[(i + 1) % tabs.length];
+        n.focus(); show(n.getAttribute("data-view"), true);
+      }
+    });
+  });
+  function fromHash() { show(window.location.hash === "#blue" ? "blue" : "red", false); }
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+})();
+
+(function () {
+  var c = document.getElementById("sky"), x = c.getContext("2d"), stars = [], w = 0, h = 0;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() {
+    w = window.innerWidth; h = window.innerHeight;
+    c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    for (var i = 0, n = Math.round(w * h / 9000); i < n; i++) {
+      stars.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, p: Math.random() * 6.28, v: Math.random() * 0.0015 + 0.0004 });
+    }
+    draw(0);
+  }
+  function draw(t) {
+    x.clearRect(0, 0, w, h); x.fillStyle = "#dfe4ff";
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      x.globalAlpha = 0.5 + 0.35 * Math.sin(s.p + t * s.v);
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  function loop(t) { draw(t); requestAnimationFrame(loop); }
+  size();
+  window.addEventListener("resize", size);
+  if (!reduce) { requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>
