@@ -16,11 +16,11 @@ title: maxsploit
 <style>
 :root {
   color-scheme: dark;
-  --hull: #0f1630;
+  --hull: #0a0f24;
   --text: #e6e9f5;
-  --dust: #98a2c6;
+  --dust: #919cc2;
   --violet: #a98bff;
-  --rule: #2a3563;
+  --rule: #1e2750;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -37,16 +37,11 @@ a { color: var(--text); text-decoration-color: var(--violet); text-underline-off
 a:hover { color: var(--violet); }
 a:focus-visible, summary:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 6px; }
 
-#sky { position: fixed; inset: 0; z-index: -2; }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .moon {
-  position: fixed; z-index: -1; top: 7vh; right: -3vw;
-  width: clamp(130px, 20vw, 240px); aspect-ratio: 1; border-radius: 50%; opacity: 0.5;
-  background:
-    radial-gradient(circle at 62% 36%, rgba(40,36,100,.35) 0 7%, transparent 8%),
-    radial-gradient(circle at 30% 60%, rgba(40,36,100,.3) 0 10%, transparent 11%),
-    radial-gradient(circle at 68% 72%, rgba(40,36,100,.28) 0 5%, transparent 6%),
-    radial-gradient(circle at 35% 30%, #cfcdf7 0%, #8884cc 48%, #3b3a80 100%);
-  box-shadow: 0 0 90px 12px rgba(169,139,255,.3);
+  position: fixed; z-index: -1; top: 6vh; right: 4vw;
+  width: clamp(110px, 16vw, 190px); height: auto; opacity: 0.65;
+  filter: drop-shadow(0 0 28px rgba(169,139,255,.45));
 }
 
 /* Layout: persistent sidebar + content */
@@ -129,7 +124,7 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
   .brand { margin-bottom: 0.75rem; }
   .sidenav > summary {
     display: block; cursor: pointer; list-style: none; border: 1px solid var(--rule); border-radius: 999px;
-    padding: 0.45rem 1rem; color: var(--text); font-weight: 500; background: rgba(15,22,48,.6);
+    padding: 0.45rem 1rem; color: var(--text); font-weight: 500; background: rgba(10,15,36,.6);
   }
   .sidenav > summary::-webkit-details-marker { display: none; }
   .sidenav > summary::after { content: "\25BE"; float: right; color: var(--violet); }
@@ -138,14 +133,69 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
   .hero { padding-top: 2rem; }
 }
 @media (max-width: 640px) {
+  .moon { width: 90px; opacity: 0.5; }
   .posts li { flex-direction: column; gap: 0.3rem; }
   .meta { white-space: normal; }
 }
 </style>
 </head>
 <body id="top">
-<canvas id="sky" aria-hidden="true"></canvas>
-<div class="moon" aria-hidden="true"></div>
+<svg class="stars" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="starfield" width="640" height="480" patternUnits="userSpaceOnUse">
+      <g fill="#dfe4ff">
+      <circle cx="289" cy="268" r="2.0" opacity="0.85"/>
+      <circle cx="591" cy="223" r="1.0" opacity="0.55"/>
+      <circle cx="118" cy="245" r="1.0" opacity="0.55"/>
+      <circle cx="403" cy="380" r="1.0" opacity="0.55"/>
+      <circle cx="60" cy="145" r="1.5" opacity="0.85"/>
+      <circle cx="58" cy="388" r="1.0" opacity="0.55"/>
+      <circle cx="443" cy="20" r="1.0" opacity="0.55"/>
+      <circle cx="628" cy="463" r="1.0" opacity="0.55"/>
+      <circle cx="418" cy="295" r="1.5" opacity="0.85"/>
+      <circle cx="100" cy="7" r="1.0" opacity="0.55"/>
+      <circle cx="338" cy="28" r="1.0" opacity="0.55"/>
+      <circle cx="121" cy="116" r="2.0" opacity="0.85"/>
+      <circle cx="19" cy="222" r="1.5" opacity="0.85"/>
+      <circle cx="281" cy="404" r="1.0" opacity="0.55"/>
+      <circle cx="292" cy="133" r="1.0" opacity="0.55"/>
+      <circle cx="537" cy="339" r="1.0" opacity="0.55"/>
+      <circle cx="201" cy="110" r="1.5" opacity="0.85"/>
+      <circle cx="184" cy="33" r="1.0" opacity="0.55"/>
+      <circle cx="490" cy="192" r="1.0" opacity="0.55"/>
+      <circle cx="0" cy="100" r="1.0" opacity="0.55"/>
+      <circle cx="46" cy="302" r="1.5" opacity="0.85"/>
+      <circle cx="498" cy="129" r="1.0" opacity="0.55"/>
+      <circle cx="617" cy="363" r="2.0" opacity="0.85"/>
+      <circle cx="357" cy="214" r="1.0" opacity="0.55"/>
+      <circle cx="122" cy="351" r="1.5" opacity="0.85"/>
+      <circle cx="194" cy="424" r="1.0" opacity="0.55"/>
+      <circle cx="237" cy="217" r="1.0" opacity="0.55"/>
+      <circle cx="269" cy="49" r="1.0" opacity="0.55"/>
+      <circle cx="381" cy="140" r="1.5" opacity="0.85"/>
+      <circle cx="471" cy="432" r="1.0" opacity="0.55"/>
+      <circle cx="471" cy="337" r="1.0" opacity="0.55"/>
+      <circle cx="225" cy="328" r="1.0" opacity="0.55"/>
+      <circle cx="576" cy="418" r="1.5" opacity="0.85"/>
+      <circle cx="552" cy="274" r="2.0" opacity="0.85"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#starfield)"/>
+</svg>
+<svg class="moon" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="moonfill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcd3fb"/>
+      <stop offset="1" stop-color="#7a63d1"/>
+    </linearGradient>
+    <mask id="mooncut">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="130" cy="84" r="82" fill="#000"/>
+    </mask>
+  </defs>
+  <circle cx="92" cy="104" r="84" fill="url(#moonfill)" mask="url(#mooncut)"/>
+</svg>
 
 <div class="layout">
   <aside class="side">
@@ -231,37 +281,6 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
 </footer>
 
 <script>
-(function () {
-  var c = document.getElementById("sky"), x = c.getContext("2d"), stars = [], w = 0, h = 0;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function size() {
-    w = window.innerWidth; h = window.innerHeight;
-    c.width = w * dpr; c.height = h * dpr;
-    c.style.width = w + "px"; c.style.height = h + "px";
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = [];
-    for (var i = 0, n = Math.round(w * h / 9000); i < n; i++) {
-      stars.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, p: Math.random() * 6.28, v: Math.random() * 0.0015 + 0.0004 });
-    }
-    draw(0);
-  }
-  function draw(t) {
-    x.clearRect(0, 0, w, h);
-    x.fillStyle = "#dfe4ff";
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      x.globalAlpha = 0.5 + 0.35 * Math.sin(s.p + t * s.v);
-      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
-    }
-    x.globalAlpha = 1;
-  }
-  function loop(t) { draw(t); requestAnimationFrame(loop); }
-  size();
-  window.addEventListener("resize", size);
-  if (!reduce) { requestAnimationFrame(loop); }
-})();
-
 (function () {
   var d = document.getElementById("sidenav");
   if (!d) { return; }
