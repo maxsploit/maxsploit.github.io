@@ -504,6 +504,9 @@ You can also clear *Do not require Kerberos preauthentication* in the account's 
 - Enforce AES with `Set-ADUser <account> -KerberosEncryptionType AES128,AES256`, then reset the password so AES keys exist.
 - Keep the account unprivileged and document why the exception exists.
 
+![ADUC Brandon.Stark on DC showing PreAuth setting](/assets/images/GOAD/asrep_kerberos_preauth.png){: loading="lazy"}
+*Figure 3: ADUC Brandon.Stark on DC showing PreAuth setting.*
+
 ## 5. Kerberoasting
 
 ### Summary
@@ -539,7 +542,7 @@ Get-ADUser -Filter {ServicePrincipalName -like "*"} `
   Select-Object SamAccountName, PasswordLastSet, ServicePrincipalName, MemberOf, "msDS-SupportedEncryptionTypes"
 ```
 ![powershell showing AD users with SPNs](/assets/images/GOAD/kerberoastable_users.png){: loading="lazy"}
-*Figure 1: Powershell Output showing AD Users with SPNs.*
+*Figure 4: Powershell Output showing AD Users with SPNs.*
 
 Prioritize accounts that are privileged, have old passwords, or have RC4 enabled.
 
