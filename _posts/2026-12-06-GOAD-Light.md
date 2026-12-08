@@ -532,7 +532,7 @@ Get-ADUser -Filter {ServicePrincipalName -like "*"} `
   -Properties ServicePrincipalName, PasswordLastSet, MemberOf, "msDS-SupportedEncryptionTypes" |
   Select-Object SamAccountName, PasswordLastSet, ServicePrincipalName, MemberOf, "msDS-SupportedEncryptionTypes"
 ```
-![powershell showing AD users with SPNs](/assets/images/GOAD/keberoastable_users.png){:
+![powershell showing AD users with SPNs](/assets/images/GOAD/keberoastable_users.png){: loading="lazy"}
 *Figure 1: Powershell Output showing AD Users with SPNs.*
 
 Prioritize accounts that are privileged, have old passwords, or have RC4 enabled.
