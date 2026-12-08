@@ -351,7 +351,7 @@ The null session enumeration against `winterfell` showed up in Wazuh as a succes
 | Network access: Named Pipes that can be accessed anonymously | *(empty)* |
 | Network access: Shares that can be accessed anonymously | *(empty)* |
 
-![GPO Output showing settings to Restrict SMB NULL Sessions](assets/images/GOAD/nullsmbsessions.png){: loading="lazy"}
+![GPO Output showing settings to Restrict SMB NULL Sessions](/assets/images/GOAD/nullsmbsessions.png){: loading="lazy"}
 *Figure 1: GPO Output showing settings to Restrict SMB NULL Sessions.*
 
 **MITRE ATT&CK Mapping**
@@ -455,7 +455,7 @@ Get-ADUserResultantPasswordPolicy -Identity hodor
 | Minimum password length | Length does more than complexity. 12 characters or more is a good target. |
 | Banned or breached passwords | Stops the passwords attackers try first, like first names. Microsoft Entra Password Protection can enforce a banned list on-premises. |
 
-![Screenshot from DC showing lockout policy](assets/images/GOAD/GOAD_LockoutPolicy.png){: loading="lazy"}
+![Screenshot from DC showing lockout policy](/assets/images/GOAD/GOAD_LockoutPolicy.png){: loading="lazy"}
 *Figure 1: Screenshot showing the lockout policy*
 
 Current NIST guidance (SP 800-63B) favors length and checking against known-bad passwords over forced periodic rotation and complexity rules.
@@ -504,7 +504,7 @@ You can also clear *Do not require Kerberos preauthentication* in the account's 
 - Enforce AES with `Set-ADUser <account> -KerberosEncryptionType AES128,AES256`, then reset the password so AES keys exist.
 - Keep the account unprivileged and document why the exception exists.
 
-![ADUC Brandon.Stark on DC showing PreAuth setting](assets/images/GOAD/asrep_kerberos_preauth.png){: loading="lazy"}
+![ADUC Brandon.Stark on DC showing PreAuth setting](/assets/images/GOAD/asrep_kerberos_preauth.png){: loading="lazy"}
 *Figure 3: ADUC Brandon.Stark on DC showing PreAuth setting.*
 
 ## 5. Kerberoasting
