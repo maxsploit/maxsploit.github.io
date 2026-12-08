@@ -351,6 +351,9 @@ The null session enumeration against `winterfell` showed up in Wazuh as a succes
 | Network access: Named Pipes that can be accessed anonymously | *(empty)* |
 | Network access: Shares that can be accessed anonymously | *(empty)* |
 
+![GPO Output showing settings to Restrict SMB NULL Sessions](/assets/images/GOAD/'null smb sessions.png'){: loading="lazy"}
+*Figure 1: GPO Output showing settings to Restrict SMB NULL Sessions.*
+
 **MITRE ATT&CK Mapping**
 
 T1550.002 (Pass the Hash), T1078.002 (Domain Accounts)
@@ -452,6 +455,9 @@ Get-ADUserResultantPasswordPolicy -Identity hodor
 | Minimum password length | Length does more than complexity. 12 characters or more is a good target. |
 | Banned or breached passwords | Stops the passwords attackers try first, like first names. Microsoft Entra Password Protection can enforce a banned list on-premises. |
 
+![Screenshot from DC showing lockout policy](/assets/images/GOAD/GOAD_LockoutPolicy.png){: loading="lazy"}
+*Figure 1: Screenshot showing the lockout policy*
+
 Current NIST guidance (SP 800-63B) favors length and checking against known-bad passwords over forced periodic rotation and complexity rules.
 
 ## 4. AS-REP Roasting
@@ -532,7 +538,7 @@ Get-ADUser -Filter {ServicePrincipalName -like "*"} `
   -Properties ServicePrincipalName, PasswordLastSet, MemberOf, "msDS-SupportedEncryptionTypes" |
   Select-Object SamAccountName, PasswordLastSet, ServicePrincipalName, MemberOf, "msDS-SupportedEncryptionTypes"
 ```
-![powershell showing AD users with SPNs](/assets/images/GOAD/keberoastable_users.png){: loading="lazy"}
+![powershell showing AD users with SPNs](/assets/images/GOAD/kerberoastable_users.png){: loading="lazy"}
 *Figure 1: Powershell Output showing AD Users with SPNs.*
 
 Prioritize accounts that are privileged, have old passwords, or have RC4 enabled.
