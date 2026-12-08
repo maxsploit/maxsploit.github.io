@@ -95,9 +95,17 @@ The hash for eddard.stark could not be cracked with this wordlist. We could alwa
 
 The null session enumeration against `winterfell` showed up in Wazuh as a successful anonymous network logon (Windows Event ID 4624, logon type 3) from the attacker box, `192.168.56.104`. The rule fired 26 times, which fits NetExec opening a fresh session for each query. The alert is easy to dismiss because the rule description says "possible pass-the-hash." No hash was used here. The attacker authenticated with no credentials at all, and that is the real problem.
 
-**Prevention**
-1. **Restrict anonymous access.** Set the policy *Network access: Do not allow anonymous enumeration of SAM accounts and shares*, set `RestrictAnonymous` to 1 or higher, and set `RestrictNullSessAccess` to 1. Make sure `NullSessionPipes` and `NullSessionShares` are empty.
-2. One of the enumerated accounts has a plaintext password in the description. This is obviously not best practice and should be avoided.
+**Remediation**
+**GPO:** Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options
+
+| Policy | Setting |
+|---|---|
+| Network access: Do not allow anonymous enumeration of SAM accounts | Enabled |
+| Network access: Do not allow anonymous enumeration of SAM accounts and shares | Enabled |
+| Network access: Let Everyone permissions apply to anonymous users | Disabled |
+| Network access: Restrict anonymous access to Named Pipes and Shares | Enabled |
+| Network access: Named Pipes that can be accessed anonymously | *(empty)* |
+| Network access: Shares that can be accessed anonymously | *(empty)* |
 
 **MITRE ATT&CK Mapping**
 
@@ -106,12 +114,40 @@ Notes: Wazuh matched on NTLM plus a network logon, which is the pattern a pass-t
 
 ## 2. LLMNR Poisoning
 
-Running Responder (`sudo responder -I eth1 -v`) captured NTLMv1 hashes for two domain users, `NORTH\eddard.stark` (twice) and `NORTH\robb.stark`, after winterfell broadcast lookups for names that don't exist (`Bravos` and `Meren`) and the attacker answered them. Responder poisoned LLMNR and mDNS, and answered both the IPv4 address and an IPv6 link-local address. Wazuh's default ruleset did not alert on any part of this. The only related event was a routine Windows logon success (rule 60106, level 3) that says nothing about name resolution, the attacker, or the stolen credentials.
+Running Responder (`sudo responder -I eth1 -v`) captured NTLMv1 hashes for two domain users, `NORTH\eddard.stark` and `NORTH\robb.stark`, after winterfell broadcast lookups for names that don't exist (`Bravos` and `Meren`) and the attacker answered them. 
 
-**Prevention**
-1.  **Disable LLMNR** with the GPO *Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution*.
-2.  **Use strong, unique passwords,** since a captured hash is only as useful as the attacker's ability to crack it. The hash for robb.stark cracked likely because it was simple in complexity (all lowercase, no numbers, special characters, etc)
+**Remediation**
+Responder works because Windows falls back to broadcast name resolution when DNS fails. Turn all three fallbacks off.
 
+**LLMNR.** GPO: Computer Configuration > Administrative Templates > Network > DNS Client > *Turn off multicast name resolution* = Enabled.
+
+```powershell
+New-Item "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient" -Force | Out-Null
+Set-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient" -Name EnableMulticast -Value 0 -Type DWord
+```
+
+**mDNS.** Responder answered `Meren.local` and `Bravos.local`, so this one matters too:
+
+```powershell
+Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters" -Name EnableMDNS -Value 0 -Type DWord
+```
+
+**NBT-NS.** There is no single GPO for this. Set it on every adapter with a startup script, or push it with a DHCP option:
+
+```powershell
+Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces" |
+  ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name NetbiosOptions -Value 2 }
+```
+
+**WPAD.** Responder can also answer proxy auto-discovery requests. Disable the *WinHTTP Web Proxy Auto-Discovery Service* where it isn't needed, and create a `wpad` DNS record pointing to a null address so the name can't be claimed by an attacker.
+
+## 3. NTLMv1 and weak authentication
+
+Both LLMNR captures used NTLMv1 challenge-response, which can be cracked far faster than NTLMv2. In some setups the NTLMv1 hash can even be converted into a usable credential without cracking it at all.
+
+1. **Audit first.** Enable *Network security: Restrict NTLM: Audit NTLM authentication in this domain* and review the `Microsoft-Windows-NTLM/Operational` log for a few weeks to find anything still depending on NTLMv1.
+2. **Then enforce.** GPO: *Network security: LAN Manager authentication level* = **Send NTLMv2 response only. Refuse LM & NTLM**, which is `LmCompatibilityLevel` = 5. Also set *Network security: Do not store LAN Manager hash value on next password change* to Enabled.
+3. **Longer term,** work toward restricting NTLM entirely in favor of Kerberos.
 <!--end-->
 
 ## References
