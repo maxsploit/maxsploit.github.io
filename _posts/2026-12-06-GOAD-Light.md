@@ -351,7 +351,7 @@ The null session enumeration against `winterfell` showed up in Wazuh as a succes
 | Network access: Named Pipes that can be accessed anonymously | *(empty)* |
 | Network access: Shares that can be accessed anonymously | *(empty)* |
 
-![GPO Output showing settings to Restrict SMB NULL Sessions](/assets/images/GOAD/nullsmbsessions.png){: loading="lazy"}
+![GPO Output showing settings to Restrict SMB NULL Sessions](/assets/images/GOAD/nullsmbsessions_GPO.png){: loading="lazy"}
 *Figure 1: GPO Output showing settings to Restrict SMB NULL Sessions.*
 
 **MITRE ATT&CK Mapping**
@@ -456,7 +456,7 @@ Get-ADUserResultantPasswordPolicy -Identity hodor
 | Banned or breached passwords | Stops the passwords attackers try first, like first names. Microsoft Entra Password Protection can enforce a banned list on-premises. |
 
 ![Screenshot from DC showing lockout policy](/assets/images/GOAD/GOAD_LockoutPolicy.png){: loading="lazy"}
-*Figure 1: Screenshot showing the lockout policy*
+*Figure 2: Screenshot showing the lockout policy*
 
 Current NIST guidance (SP 800-63B) favors length and checking against known-bad passwords over forced periodic rotation and complexity rules.
 
