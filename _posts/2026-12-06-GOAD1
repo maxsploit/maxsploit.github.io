@@ -1,0 +1,97 @@
+---
+layout: post
+title: "GOAD-Light part 1: Recon and null SMB sessions"
+date: 2026-TODO-TODO
+tags: AD
+platform: "https://orange-cyberdefense.github.io/GOAD/"
+difficulty: "Easy"
+series: GOAD-Light
+series_order: 1
+series_title: "Recon and null sessions"
+description: "Scanning a vulnerable AD lab with nmap and netexec, then using null SMB sessions to enumerate domain users, with the Wazuh detection and GPO fix."
+---
+
+**Starting point:** this is the first post in the [GOAD-Light series]({% post_url 2026-12-06-GOAD-Light %}). See that post for lab topology and scope.
+
+<!--red-->
+
+## Recon
+
+First we started off with an nmap scan to check for open ports, as well as netexec over smb to enumerate domain and host information.
+
+```bash
+nmap -sC -sV -oN scan.txt 192.168.56.1/24
+
+netexec smb 192.168.56.10 192.168.56.11
+                                       
+SMB         192.168.56.11   445    WINTERFELL       [*] Windows 10 / Server 2019 Build 17763 x64 (name:WINTERFELL) (domain:north.sevenkingdoms.local) (signing:True) (SMBv1:None) (Null Auth:True)
+SMB         192.168.56.10   445    KINGSLANDING     [*] Windows 10 / Server 2019 Build 17763 x64 (name:KINGSLANDING) (domain:sevenkingdoms.local) (signing:True) (SMBv1:None) (Null Auth:True)
+```
+
+The first host (192.168.56.10) in our scans reveals ports for SMB, LDAP, Kerberos, DNS, RDP, and WinRM. Standard stuff for a Domain Controller. We also get the DC computer name KINGSLANDING on the Domain sevenkingdoms.local.
+
+The second host (192.168.56.11) has the same ports and also appears to be a second Domain Controller with the computer name WINTERFELL in another domain in the forest; north.sevenkingdoms.local
+
+Host number 3's scans (192.168.56.22) show a Microsoft SQL Server with port 1433, SMB on 445, RDP on 3389, and WinRM on 5985. Interestingly enough, port 80 is also open, and reveals a site to upload files.
+
+## Null SMB sessions
+
+From our netexec scans we immediately see that Null Sessions are enabled. This provides a direct opportunity to enumerate users, groups, password policies, etc.
+
+```bash
+netexec smb 192.168.56.10 192.168.56.11 --users
+SMB         192.168.56.10   445    KINGSLANDING     [*] Windows 10 / Server 2019 Build 17763 x64 (name:KINGSLANDING) (domain:sevenkingdoms.local) (signing:True) (SMBv1:None) (Null Auth:True)
+SMB         192.168.56.11   445    WINTERFELL       [*] Windows 10 / Server 2019 Build 17763 x64 (name:WINTERFELL) (domain:north.sevenkingdoms.local) (signing:True) (SMBv1:None) (Null Auth:True)
+SMB         192.168.56.11   445    WINTERFELL       -Username-                    -Last PW Set-       -BadPW- -Description-                                    
+SMB         192.168.56.11   445    WINTERFELL       Guest                         <never>             0       Built-in account for guest access to the computer/domain
+SMB         192.168.56.11   445    WINTERFELL       arya.stark                    2026-11-18 19:03:37 0       Arya Stark 
+SMB         192.168.56.11   445    WINTERFELL       sansa.stark                   2026-11-18 19:06:38 0       Sansa Stark 
+SMB         192.168.56.11   445    WINTERFELL       brandon.stark                 2026-11-18 19:06:41 0       Brandon Stark 
+SMB         192.168.56.11   445    WINTERFELL       rickon.stark                  2026-11-18 19:06:43 0       Rickon Stark 
+SMB         192.168.56.11   445    WINTERFELL       hodor                         2026-11-18 19:07:19 0       Brainless Giant 
+SMB         192.168.56.11   445    WINTERFELL       jon.snow                      2026-11-18 19:07:04 0       Jon Snow 
+SMB         192.168.56.11   445    WINTERFELL       samwell.tarly                 2026-11-18 19:07:06 0       Samwell Tarly (Password : <PASSWORD>) 
+SMB         192.168.56.11   445    WINTERFELL       jeor.mormont                  2026-11-18 19:07:09 0       Jeor Mormont 
+SMB         192.168.56.11   445    WINTERFELL       sql_svc                       2026-11-18 19:07:11 0       sql service 
+SMB         192.168.56.11   445    WINTERFELL       [*] Enumerated 10 local users: NORTH
+
+```
+
+This yielded 10 valid users for the north.sevenkingdoms.local domain, as well as a password in the description field for samwell.tarly, which is a good reminder to check this field whenever it's available.
+
+<!--blue-->
+
+## Detecting null SMB sessions
+
+The null session enumeration against `winterfell` showed up in Wazuh as a successful anonymous network logon (Windows Event ID 4624, logon type 3) from the attacker box, `192.168.56.104`. The rule fired 26 times, which fits NetExec opening a fresh session for each query. The alert is easy to dismiss because the rule description says "possible pass-the-hash." No hash was used here. The attacker authenticated with no credentials at all, and that is the real problem.
+
+### Remediation
+
+**GPO:** Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options
+
+| Policy | Setting |
+|---|---|
+| Network access: Do not allow anonymous enumeration of SAM accounts | Enabled |
+| Network access: Do not allow anonymous enumeration of SAM accounts and shares | Enabled |
+| Network access: Let Everyone permissions apply to anonymous users | Disabled |
+| Network access: Restrict anonymous access to Named Pipes and Shares | Enabled |
+| Network access: Named Pipes that can be accessed anonymously | *(empty)* |
+| Network access: Shares that can be accessed anonymously | *(empty)* |
+
+![GPO Output showing settings to Restrict SMB NULL Sessions](/assets/images/GOAD/nullsmbsessions_GPO.png){: loading="lazy"}
+*Figure 1: GPO Output showing settings to Restrict SMB NULL Sessions.*
+
+### MITRE ATT&CK mapping
+
+T1550.002 (Pass the Hash), T1078.002 (Domain Accounts)
+
+Notes: Wazuh matched on NTLM plus a network logon, which is the pattern a pass-the-hash rule looks for. An anonymous logon matches it too, so the MITRE mapping here is a false lead. The rule still did its job by surfacing the activity, but an analyst has to read the account name before trusting the label.
+
+<!--end-->
+
+**Next:** [Part 2 — LLMNR poisoning and NTLMv1](#) <!-- TODO: link once that post is published -->
+
+## References
+
+- [TOOL OR DOCUMENTATION LINK]
+- [ANOTHER HELPFUL RESOURCE]
