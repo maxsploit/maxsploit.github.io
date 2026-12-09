@@ -17,7 +17,7 @@ GOAD-Light is a set of 3 VMs (2 DCs and a Windows Server) with a full AD environ
 
 ## Lab topology
 
-![Nmap scan showing ports 22 and 80 open](/assets/images/GOAD/GOAD-Light_schema.png){: loading="lazy"}
+![Topology of GOAD Lab](/assets/images/GOAD/GOAD-Light_schema.png){: loading="lazy"}
 *Figure 1: GOAD-Light Schema.*
 
 | Host | IP | Domain | Role |
@@ -50,5 +50,5 @@ Attacker box: Kali Linux at 192.168.56.104.
 
 ## References
 
-- [TOOL OR DOCUMENTATION LINK]
+- Lab can be found here: https://orange-cyberdefense.github.io/GOAD/labs/GOAD-Light/
 - [ANOTHER HELPFUL RESOURCE]
