@@ -1,0 +1,44 @@
+{%- comment -%}
+  Series navigation for Jekyll.
+  In _layouts/post.html:
+    {% include series-nav.html %}               full series list (under the post header)
+    {% include series-nav.html compact=true %}  prev/next links only (under the post body)
+  Front matter needed on each post: series, series_order (number), optional series_title.
+{%- endcomment -%}
+{%- if page.series -%}
+  {%- assign series_posts = site.posts | where: "series", page.series | sort: "series_order" -%}
+  {%- assign total = series_posts | size -%}
+  {%- assign idx = -1 -%}
+  {%- for p in series_posts -%}
+    {%- if p.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}
+  {%- endfor -%}
+
+  <nav class="series-nav{% if include.compact %} series-nav--end{% endif %}" aria-label="{{ page.series }} series">
+    {%- if include.compact -%}
+      <div class="series-nav__pager">
+        {%- if idx > 0 -%}
+          {%- assign prev_idx = idx | minus: 1 -%}
+          {%- assign prev = series_posts[prev_idx] -%}
+          <a class="series-nav__prev" href="{{ prev.url | relative_url }}">&larr; {{ prev.series_title | default: prev.title }}</a>
+        {%- endif -%}
+        {%- assign next_idx = idx | plus: 1 -%}
+        {%- if idx >= 0 and next_idx < total -%}
+          {%- assign next = series_posts[next_idx] -%}
+          <a class="series-nav__next" href="{{ next.url | relative_url }}">{{ next.series_title | default: next.title }} &rarr;</a>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <p class="series-nav__title">Series: {{ page.series }} <span>({{ total }} posts)</span></p>
+      <ol class="series-nav__list">
+        {%- for p in series_posts -%}
+          {%- assign label = p.series_title | default: p.title -%}
+          {%- if p.url == page.url -%}
+            <li aria-current="page"><strong>{{ label }}</strong></li>
+          {%- else -%}
+            <li><a href="{{ p.url | relative_url }}">{{ label }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+  </nav>
+{%- endif -%}
