@@ -82,6 +82,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--violet); outlin
 .view[hidden] { display: none; }
 .view > :first-child { margin-top: 0; }
 
+.series-nav { margin: 1.5rem 0 0; padding: 1rem 1.25rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; font-size: 0.95rem; line-height: 1.5; }
+.series-nav__title { margin: 0 0 0.5rem; font: 700 1rem var(--display); }
+.series-nav__title span { font: 0.75rem var(--mono); color: var(--dust); margin-left: 0.5rem; }
+.series-nav__list { margin: 0; padding-left: 1.25rem; }
+.series-nav__list li { margin-bottom: 0.2rem; }
+.series-nav__list li[aria-current="page"] { color: var(--violet); }
+.series-nav__pager { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; font-family: var(--display); font-weight: 500; }
+.series-nav__next { margin-left: auto; text-align: right; }
+.series-nav--end { margin-top: 3rem; }
 footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 2rem 0 3rem; color: var(--dust); font-size: 0.95rem; }
 footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 @media (max-width: 640px) { .moon { width: 90px; opacity: 0.5; } .view { padding-left: 1rem; } .switch button { padding: 0.55rem 0.9rem; } }
@@ -162,6 +171,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
     {% endif %}
   </header>
 
+  {% include series-nav.html %}
+
   <article class="article">
     {% if has_views %}
       {{ shared }}
@@ -179,12 +190,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
       {{ content }}
     {% endif %}
   </article>
+
+  {% include series-nav.html compact=true %}
 </div>
 
 <footer>
   <div class="wrap">
     <span>&copy; 2026 maxsploit</span>
-    <a href="{{ '/' | relative_url }}">Back to all posts</a>
+    <span><a href="{{ '/' | relative_url }}">Back to all posts</a> &middot; <a href="https://github.com/maxsploit">GitHub</a></span>
   </div>
 </footer>
 
