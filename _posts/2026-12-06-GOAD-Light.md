@@ -4,6 +4,9 @@ title: "GOAD-Light: A Game of Thrones themed vulnerable AD lab"
 tags: AD 
 platform: "https://orange-cyberdefense.github.io/GOAD/"
 difficulty: "Easy"
+series: GOAD-Light
+series_order: 0
+series_title: "Lab overview"
 ---
 
 ## Summary
