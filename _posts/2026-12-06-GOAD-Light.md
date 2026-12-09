@@ -51,4 +51,3 @@ Attacker box: Kali Linux at 192.168.56.104.
 ## References
 
 - Lab can be found here: https://orange-cyberdefense.github.io/GOAD/labs/GOAD-Light/
-- [ANOTHER HELPFUL RESOURCE]
