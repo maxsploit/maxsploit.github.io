@@ -110,6 +110,10 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; letter-s
 .meta { font: 0.85rem var(--mono); color: var(--dust); white-space: nowrap; }
 .tag { color: var(--violet); border: 1px solid var(--violet); border-radius: 4px; padding: 0.05rem 0.45rem; margin-right: 0.6rem; }
 .empty { color: var(--dust); margin: 0; }
+.series-group { margin: 0 0 2.25rem; }
+.series-group:last-child { margin-bottom: 0; }
+.series-group h3 { font: 700 1.25rem var(--display); margin: 0 0 0.75rem; }
+.series-group h3 small { font: 0.75rem var(--mono); color: var(--dust); margin-left: 0.5rem; }
 
 dl { margin: 0; display: grid; gap: 1.5rem; max-width: 40rem; }
 dt { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin-bottom: 0.2rem; }
@@ -140,6 +144,7 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
 </style>
 </head>
 <body id="top">
+{% assign in_series = site.posts | where_exp: "p", "p.series" %}
 <svg class="stars" aria-hidden="true" focusable="false">
   <defs>
     <pattern id="starfield" width="640" height="480" patternUnits="userSpaceOnUse">
@@ -206,6 +211,7 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
         <p class="label">Areas</p>
         <a href="#top">Home</a>
         <a href="#posts">Recent posts</a>
+        {% if in_series.size > 0 %}<a href="#series">Series</a>{% endif %}
         <a href="#topics">Topics</a>
 
         <p class="label">Categories</p>
@@ -252,6 +258,27 @@ footer .layout { display: flex; justify-content: space-between; gap: 1rem; flex-
       <p class="empty">No posts yet. The first one is coming soon.</p>
       {% endif %}
     </section>
+
+    {% if in_series.size > 0 %}
+    <section id="series">
+      <h2>Series</h2>
+      {% assign groups = in_series | group_by: "series" %}
+      {% for g in groups %}
+      {% assign items = g.items | sort: "series_order" %}
+      <div class="series-group">
+        <h3>{{ g.name }}<small>{{ items.size }} posts</small></h3>
+        <ul class="posts">
+          {% for p in items %}
+          <li>
+            <a href="{{ p.url | relative_url }}">{{ p.series_title | default: p.title }}</a>
+            <span class="meta"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time></span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
 
     <section id="topics">
       <h2>What I write about</h2>
