@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "GOAD-Light: A Game of Thrones themed vulnerable AD lab"
+title: "GOAD-Light: A Game of Thrones themed AD lab Walkthrough"
 tags: AD
 platform: "https://orange-cyberdefense.github.io/GOAD/"
 difficulty: "Easy"
