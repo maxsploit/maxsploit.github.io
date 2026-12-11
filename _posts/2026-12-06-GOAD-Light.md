@@ -30,10 +30,12 @@ Attacker box: Kali Linux at 192.168.56.104.
 
 ## Posts in this series
 
-1. [Recon and null SMB sessions](#) <!-- TODO: link once published -->
-2. [LLMNR poisoning and NTLMv1](#) <!-- TODO: link once published -->
-3. [Password attacks and AS-REP roasting](#) <!-- TODO: link once published -->
-4. [Credentialed enumeration and Kerberoasting](#) <!-- TODO: link once published -->
+1. [Recon and null SMB sessions]({% post_url 2026-12-06-GOAD1 %})
+2. [LLMNR poisoning and NTLMv1]({% post_url 2026-12-06-GOAD2 %})
+3. [Password attacks and AS-REP roasting]({% post_url 2026-12-06-GOAD3 %})
+4. [Credentialed enumeration and Kerberoasting]({% post_url 2026-12-08-GOAD4 %})
+5. [MSSQL Server Privilege Escalation & Lateral Movement]({% post_url 2026-12-09-GOAD5 %})
+6. [Finding Paths to Domain Compromise]({% post_url 2026-12-09-GOAD6 %}) 
 
 ## Findings at a glance
 
@@ -49,7 +51,6 @@ Attacker box: Kali Linux at 192.168.56.104.
 | 8  | `robb.stark` holds standing Administrators membership            | Critical | WINTERFELL / Domain-wide          | T1003.006 |
 | 9  | `samwell.tarly` has write rights on a domain-linked GPO          | Critical | north.sevenkingdoms.local (STARKWALLPAPER) | T1484.001 |
 
-<!-- TODO: this table only covers Parts 1-4. Add rows once the BloodHound path and the castelblack MSSQL host are covered, so the series backs up a full-domain-compromise claim. -->
 
 ## References
 
