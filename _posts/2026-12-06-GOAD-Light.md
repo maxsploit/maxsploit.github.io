@@ -37,14 +37,17 @@ Attacker box: Kali Linux at 192.168.56.104.
 
 ## Findings at a glance
 
-| # | Finding | Severity | Asset | ATT&CK |
-|---|---|---|---|---|
-| 1 | Anonymous (null) SMB sessions allowed | Medium | WINTERFELL, KINGSLANDING | T1078.002 |
-| 2 | LLMNR/mDNS/NBT-NS fallback enabled, NTLMv1 in use | High | Domain-wide | T1557.001 |
-| 3 | Weak account lockout threshold allows spraying | Medium | Domain-wide | T1110 |
-| 4 | `brandon.stark` has Kerberos pre-auth disabled | High | north.sevenkingdoms.local | T1558.004 |
-| 5 | `hodor` account uses username as password | Critical | WINTERFELL | T1110.001 |
-| 6 | Weak service account passwords (RC4 SPNs) | High | sansa.stark, jon.snow, sql_svc | T1558.003 |
+| \# | Finding                                                          | Severity | Asset                            | ATT&CK    |
+| --- | ----------------------------------------------------------------- | -------- | --------------------------------- | --------- |
+| 1  | Anonymous (null) SMB sessions allowed                            | Medium   | WINTERFELL, KINGSLANDING          | T1078.002 |
+| 2  | LLMNR/mDNS/NBT-NS fallback enabled, NTLMv1 in use                | High     | Domain-wide                       | T1557.001 |
+| 3  | Weak account lockout threshold allows spraying                  | Medium   | Domain-wide                       | T1110     |
+| 4  | `brandon.stark` has Kerberos pre-auth disabled                   | High     | north.sevenkingdoms.local         | T1558.004 |
+| 5  | `hodor` account uses username as password                       | Critical | WINTERFELL                        | T1110.001 |
+| 6  | Weak service account passwords (RC4 SPNs)                       | High     | sansa.stark, jon.snow, sql_svc    | T1558.003 |
+| 7  | `sql_svc` has `SeImpersonatePrivilege`, local privesc to SYSTEM  | High     | CASTELBLACK                       | T1134.001 |
+| 8  | `robb.stark` holds standing Administrators membership            | Critical | WINTERFELL / Domain-wide          | T1003.006 |
+| 9  | `samwell.tarly` has write rights on a domain-linked GPO          | Critical | north.sevenkingdoms.local (STARKWALLPAPER) | T1484.001 |
 
 <!-- TODO: this table only covers Parts 1-4. Add rows once the BloodHound path and the castelblack MSSQL host are covered, so the series backs up a full-domain-compromise claim. -->
 
