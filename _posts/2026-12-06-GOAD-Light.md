@@ -11,7 +11,7 @@ series_title: "Lab overview"
 
 ## Summary
 
-GOAD-Light is a set of 3 VMs (2 DCs and a Windows Server) with a full AD environment populated with users and OUs named after popular Game of Thrones characters and places. This series covers the attack path from the red team side, then the same activity from the blue team side: what it looks like in logs, how to detect it, and how to prevent it.
+GOAD-Light is a set of 3 VMs (2 DCs and a Windows Server) with a full AD environment populated with users and OUs named after popular Game of Thrones characters and places. This series covers several attack paths from the red team side, then the same activity from the blue team side: what it looks like in logs, how to detect it, and how to prevent it. The goal is not to show the easiest path to domain compromise, but rather showcasing many common vulnerabilities in domains and how they are exploited and prevented.
 
 **Scope:** The 3 VMs were setup in my own home lab on virtualbox, and attacked with a Kali Linux virtual machine. No real systems were tested.
 
