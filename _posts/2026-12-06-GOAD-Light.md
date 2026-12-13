@@ -35,7 +35,8 @@ Attacker box: Kali Linux at 192.168.56.104.
 3. [Password attacks and AS-REP roasting]({% post_url 2026-12-06-GOAD3 %})
 4. [Credentialed enumeration and Kerberoasting]({% post_url 2026-12-08-GOAD4 %})
 5. [MSSQL Server Privilege Escalation & Lateral Movement]({% post_url 2026-12-09-GOAD5 %})
-6. [Finding Paths to Domain Compromise]({% post_url 2026-12-09-GOAD6 %}) 
+6. [Finding Paths to Domain Compromise]({% post_url 2026-12-09-GOAD6 %})
+7. [Conclusion and Final Findings]({% post_url 2026-12-12-GOAD7 %}) 
 
 ## Findings at a glance
 
