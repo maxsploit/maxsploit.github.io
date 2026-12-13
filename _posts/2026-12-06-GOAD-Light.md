@@ -30,7 +30,7 @@ Attacker box: Kali Linux at 192.168.56.104.
 
 ## Posts in this series
 
-1. [Recon and null SMB sessions]({% post_url 2026-12-06-GOAD1 %})
+1. [Anonymous DC Enumeration]({% post_url 2026-12-06-GOAD1 %})
 2. [LLMNR poisoning and NTLMv1]({% post_url 2026-12-06-GOAD2 %})
 3. [Password attacks and AS-REP roasting]({% post_url 2026-12-06-GOAD3 %})
 4. [Credentialed enumeration and Kerberoasting]({% post_url 2026-12-08-GOAD4 %})
@@ -42,7 +42,7 @@ Attacker box: Kali Linux at 192.168.56.104.
 
 | \# | Finding                                                          | Severity | Asset                            | ATT&CK    |
 | --- | ----------------------------------------------------------------- | -------- | --------------------------------- | --------- |
-| 1  | Anonymous (null) SMB sessions allowed                            | Medium   | WINTERFELL, KINGSLANDING          | T1078.002 |
+| 1  | Anonymous (null) SMB sessions allowed                            | Medium   | WINTERFELL, KINGSLANDING          | T1087.002 |
 | 2  | LLMNR/mDNS/NBT-NS fallback enabled, NTLMv1 in use                | High     | Domain-wide                       | T1557.001 |
 | 3  | Weak account lockout threshold allows spraying                  | Medium   | Domain-wide                       | T1110     |
 | 4  | `brandon.stark` has Kerberos pre-auth disabled                   | High     | north.sevenkingdoms.local         | T1558.004 |
